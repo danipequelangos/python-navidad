@@ -801,6 +801,12 @@
       padding: 5px 9px;
     }
 
+    .tpl-btn.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: var(--gold-soft);
+    }
+
     .tpl-btn.locked {
       opacity: 0.6;
       border-style: dashed;
@@ -1487,71 +1493,201 @@ for fila in mapa:
         name: "🎄 Árbol base",
         unlockedBy: null,
         symbols: { "0": "⬜", "1": "🟩", "2": "🟨", "3": "🟫", "4": "🔴", "5": "🔵" },
-        map: [
-          "0002000",
-          "0001000",
-          "0011100",
-          "0111110",
-          "1111111",
-          "0003000",
-          "0003000"
-        ]
+        maps: {
+          7: [
+            "0002000",
+            "0001000",
+            "0011100",
+            "0111110",
+            "1111111",
+            "0003000",
+            "0003000"
+          ],
+          9: [
+            "000020000",
+            "000010000",
+            "000111000",
+            "001111100",
+            "011111110",
+            "111111111",
+            "000030000",
+            "000030000",
+            "000030000"
+          ],
+          11: [
+            "00000200000",
+            "00000100000",
+            "00001110000",
+            "00011111000",
+            "00111111100",
+            "01111111110",
+            "00111111100",
+            "01111111110",
+            "11111111111",
+            "00000300000",
+            "00000300000"
+          ]
+        }
       },
       regalo: {
         name: "🎁 Regalo",
         unlockedBy: "r1",
         symbols: { "0": "⬜", "1": "🟥", "2": "🟨", "3": "🟫", "4": "🔴", "5": "🔵" },
-        map: [
-          "0020200",
-          "0002000",
-          "1112111",
-          "1112111",
-          "2222222",
-          "1112111",
-          "1112111"
-        ]
+        maps: {
+          7: [
+            "0020200",
+            "0002000",
+            "1112111",
+            "1112111",
+            "2222222",
+            "1112111",
+            "1112111"
+          ],
+          9: [
+            "002202200",
+            "000222000",
+            "111121111",
+            "111121111",
+            "111121111",
+            "222222222",
+            "111121111",
+            "111121111",
+            "111121111"
+          ],
+          11: [
+            "00222022200",
+            "00202220200",
+            "00002220000",
+            "11111211111",
+            "11111211111",
+            "11111211111",
+            "22222222222",
+            "11111211111",
+            "11111211111",
+            "11111211111",
+            "11111211111"
+          ]
+        }
       },
       muneco: {
         name: "⛄ Muñeco",
         unlockedBy: "r2",
         symbols: { "0": "🟦", "1": "⬜", "2": "⬛", "3": "🟧", "4": "🟥", "5": "🔵" },
-        map: [
-          "0022200",
-          "0222220",
-          "0121210",
-          "0113110",
-          "0044400",
-          "0112110",
-          "1112111"
-        ]
+        maps: {
+          7: [
+            "0022200",
+            "0222220",
+            "0121210",
+            "0113110",
+            "0044400",
+            "0112110",
+            "1112111"
+          ],
+          9: [
+            "000222000",
+            "000222000",
+            "002222200",
+            "001212100",
+            "001131100",
+            "000444000",
+            "001121100",
+            "011121110",
+            "111121111"
+          ],
+          11: [
+            "00022222000",
+            "00022222000",
+            "00222222200",
+            "00012121000",
+            "00011311000",
+            "00011111000",
+            "00044444000",
+            "00111211100",
+            "00111211100",
+            "01111211110",
+            "11111211111"
+          ]
+        }
       },
       gorro: {
         name: "🎅 Gorro",
         unlockedBy: "r3",
         symbols: { "0": "🟦", "1": "🟥", "2": "⬜", "3": "🟫", "4": "🟨", "5": "🔵" },
-        map: [
-          "0001122",
-          "0011112",
-          "0111110",
-          "0111100",
-          "0111100",
-          "2222220",
-          "2222220"
-        ]
+        maps: {
+          7: [
+            "0001122",
+            "0011112",
+            "0111110",
+            "0111100",
+            "0111100",
+            "2222220",
+            "2222220"
+          ],
+          9: [
+            "000011122",
+            "000111122",
+            "001111100",
+            "011111000",
+            "011111000",
+            "011111100",
+            "022222200",
+            "222222220",
+            "000000000"
+          ],
+          11: [
+            "00000111220",
+            "00001111220",
+            "00011111100",
+            "00111111000",
+            "01111110000",
+            "01111111000",
+            "01111111000",
+            "01111111000",
+            "02222222200",
+            "02222222200",
+            "00000000000"
+          ]
+        }
       },
       corona: {
         name: "🎀 Corona",
         unlockedBy: "r4",
         symbols: { "0": "⬜", "1": "🟩", "2": "🔴", "3": "🟨", "4": "🟥", "5": "🔵" },
-        map: [
-          "0011100",
-          "0121210",
-          "1100011",
-          "1200021",
-          "1100011",
-          "0113110",
-          "0023200"
-        ]
+        maps: {
+          7: [
+            "0011100",
+            "0121210",
+            "1100011",
+            "1200021",
+            "1100011",
+            "0113110",
+            "0023200"
+          ],
+          9: [
+            "000111000",
+            "011212110",
+            "012111210",
+            "110000011",
+            "120000021",
+            "110000011",
+            "011131110",
+            "001232100",
+            "000232000"
+          ],
+          11: [
+            "00011111000",
+            "00121112100",
+            "01111111110",
+            "11210001211",
+            "11100000111",
+            "12100000121",
+            "11100000111",
+            "01121312110",
+            "00113331100",
+            "00023032000",
+            "00020002000"
+          ]
+        }
       }
     };
 
@@ -1568,8 +1704,10 @@ for fila in mapa:
     // Pixel-Art state
     let pxSize = 7;
     let pxSymbols = { ...PIXEL_TEMPLATES.arbol.symbols };
-    let pxGrid = PIXEL_TEMPLATES.arbol.map.map((row) => row.split(""));
+    let pxGrid = PIXEL_TEMPLATES.arbol.maps[7].map((row) => row.split(""));
     let pxSelectedKey = "1";
+    let pxActiveTemplate = "arbol";
+    let pxDirty = false;
     let pxPainting = false;
     let pxUndoStack = [];
 
@@ -1945,21 +2083,48 @@ for fila in mapa:
     }
 
     // --- Pixel-Art Editor ---
+    function getTemplateMap(tpl, size) {
+      if (tpl.maps[size]) {
+        return tpl.maps[size].map((row) => row.split(""));
+      }
+      const src = tpl.maps[7];
+      const srcSize = src.length;
+      return Array.from({ length: size }, (_, r) => {
+        const sr = Math.min(srcSize - 1, Math.floor((r * srcSize) / size));
+        return Array.from({ length: size }, (_, c) => {
+          const sc = Math.min(srcSize - 1, Math.floor((c * srcSize) / size));
+          return src[sr][sc];
+        });
+      });
+    }
+
     function pushUndo() {
-      pxUndoStack.push(pxGrid.map((r) => [...r]));
+      pxUndoStack.push({
+        size: pxSize,
+        symbols: { ...pxSymbols },
+        grid: pxGrid.map((r) => [...r]),
+        activeTemplate: pxActiveTemplate,
+        dirty: pxDirty
+      });
       if (pxUndoStack.length > 25) pxUndoStack.shift();
     }
 
     function resizeGrid(newSize) {
+      if (newSize === pxSize) return;
       pushUndo();
-      const old = pxGrid;
       pxSize = newSize;
-      pxGrid = Array.from({ length: newSize }, (_, r) =>
-        Array.from({ length: newSize }, (_, c) => (old[r] && old[r][c] ? old[r][c] : "0"))
-      );
+      if (pxActiveTemplate && !pxDirty && PIXEL_TEMPLATES[pxActiveTemplate]) {
+        pxGrid = getTemplateMap(PIXEL_TEMPLATES[pxActiveTemplate], newSize);
+      } else {
+        const old = pxGrid;
+        pxGrid = Array.from({ length: newSize }, (_, r) =>
+          Array.from({ length: newSize }, (_, c) => (old[r] && old[r][c] ? old[r][c] : "0"))
+        );
+      }
       document.querySelectorAll(".size-btn").forEach((b) => {
         b.classList.toggle("active", Number(b.dataset.size) === newSize);
       });
+      renderTemplatesRow();
       renderPixelGrid();
       updatePixelCode();
     }
@@ -1975,24 +2140,27 @@ for fila in mapa:
       }
       pushUndo();
       pxSymbols = { ...tpl.symbols };
-      pxSize = tpl.map.length;
-      pxGrid = tpl.map.map((row) => row.split(""));
+      pxGrid = getTemplateMap(tpl, pxSize);
+      pxActiveTemplate = tplKey;
+      pxDirty = false;
       if (!pxSymbols[pxSelectedKey]) pxSelectedKey = "0";
       document.querySelectorAll(".size-btn").forEach((b) => {
         b.classList.toggle("active", Number(b.dataset.size) === pxSize);
       });
       renderPalette();
+      renderTemplatesRow();
       renderPixelGrid();
       updatePixelCode();
-      showToast(`Plantilla cargada: ${tpl.name}`);
+      showToast(`Plantilla cargada: ${tpl.name} (${pxSize}×${pxSize})`);
     }
 
     function renderTemplatesRow() {
       const row = document.getElementById("templates-row");
       row.innerHTML = Object.entries(PIXEL_TEMPLATES).map(([key, tpl]) => {
         const locked = tpl.unlockedBy && !solved[tpl.unlockedBy];
+        const active = !locked && pxActiveTemplate === key && !pxDirty;
         return `
-          <button class="btn tpl-btn ${locked ? "locked" : ""}" type="button" data-tpl="${key}">
+          <button class="btn tpl-btn ${locked ? "locked" : ""} ${active ? "active" : ""}" type="button" data-tpl="${key}">
             ${locked ? "🔒 " : ""}${tpl.name}
           </button>
         `;
@@ -2066,6 +2234,10 @@ for fila in mapa:
       const c = Number(cell.dataset.c);
       if (pxGrid[r][c] === pxSelectedKey) return;
       pxGrid[r][c] = pxSelectedKey;
+      if (!pxDirty) {
+        pxDirty = true;
+        renderTemplatesRow();
+      }
       cell.textContent = pxSymbols[pxSelectedKey];
       updatePixelCode();
     }
@@ -2123,17 +2295,27 @@ for fila in mapa:
       document.getElementById("px-fill").addEventListener("click", () => {
         pushUndo();
         pxGrid = Array.from({ length: pxSize }, () => Array(pxSize).fill("0"));
+        pxActiveTemplate = null;
+        pxDirty = true;
+        renderTemplatesRow();
         renderPixelGrid();
         updatePixelCode();
       });
 
       document.getElementById("px-undo").addEventListener("click", () => {
         if (!pxUndoStack.length) return;
-        pxGrid = pxUndoStack.pop();
-        pxSize = pxGrid.length;
+        const snap = pxUndoStack.pop();
+        pxSize = snap.size;
+        pxSymbols = snap.symbols;
+        pxGrid = snap.grid;
+        pxActiveTemplate = snap.activeTemplate;
+        pxDirty = snap.dirty;
+        if (!pxSymbols[pxSelectedKey]) pxSelectedKey = "0";
         document.querySelectorAll(".size-btn").forEach((b) => {
           b.classList.toggle("active", Number(b.dataset.size) === pxSize);
         });
+        renderPalette();
+        renderTemplatesRow();
         renderPixelGrid();
         updatePixelCode();
       });
