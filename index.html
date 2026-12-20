@@ -22,6 +22,8 @@
       --red-soft: rgba(248, 113, 113, 0.15);
       --blue: #38bdf8;
       --blue-soft: rgba(56, 189, 248, 0.14);
+      --purple: #c084fc;
+      --purple-soft: rgba(192, 132, 252, 0.14);
       --radius: 12px;
       --mono: "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace;
       --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -135,11 +137,29 @@
       transform: scale(1.05);
     }
 
+    .badge-dot.boss {
+      border-color: rgba(192, 132, 252, 0.5);
+    }
+
+    .badge-dot.boss.done {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.45);
+    }
+
+    .dot-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
     .progress-count {
       font-size: 0.82rem;
       font-weight: 700;
       color: var(--text);
       min-width: 28px;
+      white-space: nowrap;
     }
 
     .progress-bar-track {
@@ -288,9 +308,55 @@
       transform: translateY(-2px);
     }
 
+    .challenge-card.boss {
+      border-color: rgba(192, 132, 252, 0.45);
+      background: linear-gradient(180deg, rgba(192, 132, 252, 0.08), var(--card));
+    }
+
+    .challenge-card.boss:hover {
+      border-color: var(--purple);
+    }
+
     .challenge-card.done {
       border-color: rgba(34, 197, 94, 0.6);
       background: linear-gradient(180deg, rgba(34, 197, 94, 0.08), var(--card));
+    }
+
+    .boss-pill {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--purple-soft);
+      color: #e9d5ff;
+      border: 1px solid rgba(192, 132, 252, 0.5);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .alpha-table {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+      gap: 4px;
+      margin-top: 8px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+    }
+
+    .alpha-cell {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 4px;
+      text-align: center;
+      color: var(--text);
+    }
+
+    .alpha-cell span {
+      display: block;
+      color: var(--gold);
+      font-weight: 700;
     }
 
     .card-top {
@@ -1003,17 +1069,21 @@
         <h1>Salva la Navidad con Python</h1>
         <p>
           Elige <strong>por qué reto empezar</strong> (puedes hacerlos en cualquier orden).
-          Programa en <strong>VS Code</strong>, valida el <strong>caso de prueba secreto</strong> en cada reto
-          y desbloquea insignias + plantillas especiales para tu <strong>Pixel-Art</strong> final.
+          Los <strong>3 retos base</strong> no necesitan listas ni diccionarios; además hay un
+          <strong>Reto Jefe opcional</strong> para quien quiera un extra con listas.
+          Valida el <strong>caso de prueba secreto</strong> desde VS Code para desbloquear insignias y plantillas bonus del <strong>Pixel-Art</strong>.
         </p>
       </div>
 
       <div class="victory-banner" id="victory-banner">
         <div>
-          <h2>🏆 ¡Taller salvado! Eres Maestro de la Navidad</h2>
-          <p>Habéis superado los 4 retos y desbloqueado todas las plantillas bonus del Pixel-Art.</p>
+          <h2 id="victory-title">🏆 ¡Taller salvado! Eres Maestro de la Navidad</h2>
+          <p id="victory-text">Has superado los 3 retos base. ¿Te atreves ahora con el Reto Jefe opcional o saltas al Pixel-Art?</p>
         </div>
-        <button class="btn btn-primary" data-go="pixelart">🎨 Ir al Pixel-Art</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" id="victory-boss-btn" data-go="r4" type="button">👑 Ir al Reto Jefe</button>
+          <button class="btn btn-primary" data-go="pixelart" type="button">🎨 Ir al Pixel-Art</button>
+        </div>
       </div>
 
       <div class="challenge-grid" id="challenge-grid"></div>
@@ -1169,46 +1239,34 @@ for elemento in lista:
         </div>
 
         <div class="cheat-card">
-          <h3>Listas</h3>
+          <h3>Cadenas de texto (<code class="inline">str</code>), números y caracteres</h3>
+          <ul>
+            <li>Repetir texto: <code class="inline">"*" * 5</code> → <code class="inline">"*****"</code></li>
+            <li>Recorrer letra a letra: <code class="inline">for letra in texto:</code></li>
+            <li>¿Es un dígito (<code class="inline">"0"</code>–<code class="inline">"9"</code>)?: <code class="inline">letra.isdigit()</code></li>
+            <li>Convertir: <code class="inline">int("4")</code> → <code class="inline">4</code> &nbsp;|&nbsp; <code class="inline">str(4)</code> → <code class="inline">"4"</code></li>
+            <li>Resto (módulo): <code class="inline">7 % 2</code> → <code class="inline">1</code> (par si <code class="inline">n % 2 == 0</code>)</li>
+            <li>Código de letra y viceversa: <code class="inline">ord("A")</code> → <code class="inline">65</code> &nbsp;|&nbsp; <code class="inline">chr(65)</code> → <code class="inline">"A"</code></li>
+            <li>Con comas: <code class="inline">print("Total:", numero)</code> &nbsp;|&nbsp; f-string: <code class="inline">print(f"Total: {numero}")</code></li>
+          </ul>
+          <div class="code-wrap" style="margin:8px 0 0;">
+            <div class="code-toolbar">
+              <span>Cifrado César (circular A–Z)</span>
+              <button class="btn copy-btn" data-copy-id="ch-cesar">Copiar</button>
+            </div>
+            <pre id="ch-cesar">pos = (ord(letra) - ord("A") - desplazamiento) % 26
+nueva = chr(pos + ord("A"))</pre>
+          </div>
+        </div>
+
+        <div class="cheat-card" style="border-color:rgba(192,132,252,0.4);">
+          <h3>Listas <span class="boss-pill" style="margin-left:4px;font-size:0.62rem;">Reto Jefe opcional</span></h3>
           <ul>
             <li>Longitud: <code class="inline">len(lista)</code></li>
             <li>Añadir al final: <code class="inline">lista.append(valor)</code></li>
             <li>Primero: <code class="inline">lista[0]</code> &nbsp;|&nbsp; Último: <code class="inline">lista[-1]</code></li>
             <li>¿Vacía?: <code class="inline">len(lista) == 0</code> (o <code class="inline">not lista</code>)</li>
             <li>¿Está dentro?: <code class="inline">if valor in lista:</code></li>
-          </ul>
-          <div class="code-wrap" style="margin:8px 0 0;">
-            <div class="code-toolbar">
-              <span>Desempaquetar sublistas</span>
-              <button class="btn copy-btn" data-copy-id="ch-unpack">Copiar</button>
-            </div>
-            <pre id="ch-unpack">for nombre, buenas, travesuras in ninos:
-    print(nombre, buenas)</pre>
-          </div>
-        </div>
-
-        <div class="cheat-card">
-          <h3>Diccionarios</h3>
-          <div class="code-wrap" style="margin:0 0 8px;">
-            <div class="code-toolbar">
-              <span>Comprobar clave (evita KeyError)</span>
-              <button class="btn copy-btn" data-copy-id="ch-dict">Copiar</button>
-            </div>
-            <pre id="ch-dict">if clave in diccionario:
-    print(diccionario[clave])</pre>
-          </div>
-          <ul>
-            <li>Leer valor: <code class="inline">diccionario[clave]</code></li>
-            <li>Restar 1: <code class="inline">diccionario[clave] -= 1</code></li>
-          </ul>
-        </div>
-
-        <div class="cheat-card">
-          <h3>Cadenas de texto (<code class="inline">str</code>)</h3>
-          <ul>
-            <li>Repetir texto: <code class="inline">"*" * 5</code> → <code class="inline">"*****"</code></li>
-            <li>Con comas: <code class="inline">print("Total:", numero)</code></li>
-            <li>Con f-string: <code class="inline">print(f"Total: {numero}")</code></li>
           </ul>
         </div>
       </div>
@@ -1218,111 +1276,113 @@ for elemento in lista:
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const STORAGE_KEY = "taller_navidad_python_v1";
+    const STORAGE_KEY = "taller_navidad_python_v2";
 
     const RANKS = [
       "🧑‍🎓 Aprendiz",
       "🧝 Elfo Junior",
       "🛠️ Elfo Oficial",
-      "🎅 Jefe de Taller",
       "🏆 Maestro de la Navidad"
     ];
+
+    const ALPHA_TABLE_HTML = `
+      <div class="alpha-table" aria-label="Tabla A=0 a Z=25">
+        ${Array.from({ length: 26 }, (_, i) => `<div class="alpha-cell"><span>${String.fromCharCode(65 + i)}</span>${i}</div>`).join("")}
+      </div>
+    `;
 
     const CHALLENGES = [
       {
         id: "r1",
         num: 1,
+        boss: false,
         shortLabel: "Reto 1",
-        title: "Inventario y falta de stock",
-        badgeIcon: "📦",
-        badgeName: "Logística",
-        topic: "Diccionarios",
+        title: "El Cifrado César de los Duendes",
+        badgeIcon: "📜",
+        badgeName: "Descifrador",
+        topic: "Cadenas y ord/chr",
         difficulty: "★☆☆",
-        file: "plantillas/reto1_inventario.py",
+        file: "plantillas/reto1_cesar.py",
         rewardTemplate: "regalo",
         rewardLabel: "🎁 Plantilla Regalo",
-        summary: "Cuenta cuántos pedidos no se pueden cubrir porque se agota el stock o no existen.",
+        summary: "Descifra un mensaje navideño desplazando cada letra mayúscula hacia atrás.",
         statementHtml: `
           <p>
-            Los duendes tienen una lista de <code class="inline">pedidos</code> (con juguetes repetidos) y un diccionario
-            <code class="inline">stock</code> con las unidades que hay en el almacén.
+            Los duendes envían mensajes cifrados desplazando cada letra mayúscula del abecedario inglés
+            (<code class="inline">A</code>–<code class="inline">Z</code>, sin <code class="inline">Ñ</code> ni tildes)
+            un número fijo de posiciones hacia delante.
           </p>
           <p>
-            Escribe un programa que indique <strong>cuántos pedidos no se pueden cubrir</strong> porque se agota el stock
-            o porque el juguete ni siquiera existe (recuerda ir restando del stock cada vez que entregas un juguete).
+            Escribe un programa que <strong>descifre</strong> el <code class="inline">mensaje</code> desplazando cada letra
+            <code class="inline">desplazamiento</code> posiciones hacia atrás (si pasas de la <code class="inline">A</code>,
+            da la vuelta a la <code class="inline">Z</code>). Los <strong>espacios</strong> deben quedarse igual.
           </p>
         `,
-        template: `stock = {"tren": 2, "bici": 1, "lego": 3, "peluche": 1}
-pedidos = ["tren", "bici", "bici", "lego", "tren", "tren", "dron", "peluche"]
+        template: `mensaje = "IHOLC QDYLGDG"
+desplazamiento = 3
 
 # Tu código aquí 👇
 `,
-        expected: "3\n(no se cubren la segunda 'bici', el tercer 'tren' ni el 'dron')",
-        hint1: `Antes de comprobar si queda stock de un juguete, pregunta primero si ese juguete existe en el diccionario <code class="inline">stock</code> (si no, te dará <code class="inline">KeyError</code>).`,
-        hint2: `Cuando entregues un juguete, no basta con comprobar <code class="inline">stock[juguete] &gt; 0</code>; tienes que restarle <code class="inline">1</code> (<code class="inline">stock[juguete] -= 1</code>) para el siguiente pedido.`,
-        secretCode: `stock = {"tren": 1, "bici": 2, "lego": 2, "peluche": 1, "libro": 2}
-pedidos = ["bici", "libro", "tren", "tren", "robot", "bici", "bici", "lego", "peluche", "peluche", "patin", "lego", "lego"]`,
-        secretPrompt: "Sustituye stock y pedidos por este caso secreto, ejecútalo en VS Code e introduce el número de pedidos sin cubrir:",
-        secretPlaceholder: "Ej: 3",
-        secretHash: "cfc13a73"
+        expected: "FELIZ NAVIDAD\n(la 'C' retrocede 3 posiciones y da la vuelta hasta la 'Z')",
+        hint1: `Puedes recorrer el texto letra a letra con <code class="inline">for letra in mensaje:</code>. Si <code class="inline">letra == " "</code>, añade un espacio sin tocarlo al resultado.`,
+        hint2: `
+          Convierte la letra a un número del <code class="inline">0</code> al <code class="inline">25</code> con <code class="inline">ord(letra) - ord("A")</code>,
+          réstale <code class="inline">desplazamiento</code>, aplica <code class="inline">% 26</code> y vuelve a convertirlo con <code class="inline">chr(... + ord("A"))</code>.
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn" type="button" data-go="chuleta">📘 Ver fórmula en la Chuleta</button>
+          </div>
+          <details style="margin-top:10px;">
+            <summary>🔤 Ver tabla A=0 … Z=25</summary>
+            <div class="details-body">${ALPHA_TABLE_HTML}</div>
+          </details>
+        `,
+        secretCode: `mensaje = "IZQHJ SFANIFI D UFE"
+desplazamiento = 5`,
+        secretPrompt: "Descifra este mensaje secreto en VS Code e introduce la frase exacta que sale:",
+        secretPlaceholder: "Ej: FELIZ NAVIDAD",
+        secretHash: "c0b1c63b"
       },
       {
         id: "r2",
         num: 2,
+        boss: false,
         shortLabel: "Reto 2",
-        title: "El algoritmo del reparto justo",
-        badgeIcon: "⚖️",
-        badgeName: "Juez Justo",
-        topic: "Condicionales",
+        title: "La caja fuerte del trineo",
+        badgeIcon: "🔐",
+        badgeName: "Cerrajero",
+        topic: "str vs int",
         difficulty: "★★☆",
-        file: "plantillas/reto2_reparto.py",
+        file: "plantillas/reto2_caja_fuerte.py",
         rewardTemplate: "muneco",
         rewardLabel: "⛄ Plantilla Muñeco",
-        summary: "Clasifica a cada niño según sus acciones siguiendo reglas en orden y halla el récord.",
+        summary: "Recorre un texto mezclado para contar dígitos, sumarlos y saber cuántos son pares.",
         statementHtml: `
           <p>
-            Tenemos una lista de sublistas donde cada elemento es <code class="inline">[nombre, buenas_acciones, travesuras]</code>.
-            Papá Noel sigue estas reglas <strong>en orden</strong>:
+            Para abrir la caja fuerte del trineo, Papá Noel recibe un <code class="inline">codigo</code> de texto
+            que mezcla letras y dígitos. Recorre el texto carácter a carácter y calcula:
           </p>
-          <ul>
-            <li>Si tiene <strong>el doble o más</strong> de buenas acciones que de travesuras (<code class="inline">buenas &gt;= 2 * travesuras</code>), recibe <code class="inline">"REGALO DOBLE"</code>.</li>
-            <li>Si tiene <strong>más</strong> buenas acciones que travesuras, recibe <code class="inline">"REGALO"</code>.</li>
-            <li>Si tiene <strong>igual o más</strong> travesuras, pero al menos 5 buenas acciones, recibe <code class="inline">"AVISO"</code>.</li>
-            <li>En cualquier otro caso, recibe <code class="inline">"CARBÓN"</code>.</li>
-          </ul>
-          <p>Imprime el veredicto de cada niño con su nombre, y al final indica <strong>el nombre del niño con más buenas acciones</strong>.</p>
+          <ol>
+            <li><strong>Cuántos dígitos</strong> (<code class="inline">0</code>–<code class="inline">9</code>) hay en el código.</li>
+            <li>La <strong>suma total</strong> de todos esos dígitos (convirtiéndolos a número entero).</li>
+            <li>Cuántos de esos dígitos son <strong>pares</strong> (recuerda que <code class="inline">0</code> es par).</li>
+          </ol>
         `,
-        template: `ninos = [
-    ["Lucía", 12, 4],
-    ["Mateo", 6, 6],
-    ["Sofía", 15, 10],
-    ["Lucas", 3, 5],
-    ["Elena", 20, 2]
-]
+        template: `codigo = "N4v1d4d2026"
 
 # Tu código aquí 👇
 `,
-        expected: "Lucía: REGALO DOBLE\nMateo: AVISO\nSofía: REGALO\nLucas: CARBÓN\nElena: REGALO DOBLE\nRécord: Elena con 20",
-        hint1: `El orden de los <code class="inline">if / elif</code> importa muchísimo. Si compruebas primero <code class="inline">buenas &gt; travesuras</code>, nunca llegarás a evaluar "el doble o más".`,
-        hint2: `Para guardar el récord, crea dos variables <em>antes</em> del bucle (<code class="inline">max_acciones = -1</code> y <code class="inline">mejor_nino = ""</code>) y actualízalas solo cuando encuentres un valor estrictamente mayor.`,
-        secretCode: `ninos = [
-    ["Hugo", 10, 5],
-    ["Carla", 8, 9],
-    ["Leo", 14, 10],
-    ["Noa", 4, 4],
-    ["Diego", 18, 3],
-    ["Sara", 5, 5],
-    ["Martín", 7, 12],
-    ["Pablo", 25, 15],
-    ["Alma", 12, 0]
-]`,
-        secretPrompt: "Prueba esta lista y escribe cuántos reciben DOBLE-REGALO-AVISO-CARBÓN seguido del nombre del récord (formato del ejemplo base: 2-1-1-1-Elena):",
-        secretPlaceholder: "Ej: 2-1-1-1-Elena",
-        secretHash: "0cb2a7a3"
+        expected: "Dígitos: 7 | Suma: 19 | Pares: 6\n(los dígitos son 4, 1, 4, 2, 0, 2, 6)",
+        hint1: `Usa <code class="inline">caracter.isdigit()</code> para comprobar si un carácter es un número. Mientras sea texto (<code class="inline">"4"</code>), no puedes sumarlo: conviértelo antes con <code class="inline">int(caracter)</code>.`,
+        hint2: `Para saber si un número entero es par, comprueba <code class="inline">numero % 2 == 0</code>. Necesitarás tres variables inicializadas a <code class="inline">0</code> antes del bucle.`,
+        secretCode: `codigo = "P4p4N03l-2026_R3n0_987!"`,
+        secretPrompt: "Prueba este código secreto y escribe cantidad-suma-pares (formato del ejemplo base: 7-19-6):",
+        secretPlaceholder: "Ej: 7-19-6",
+        secretHash: "0874dfd9"
       },
       {
         id: "r3",
         num: 3,
+        boss: false,
         shortLabel: "Reto 3",
         title: "El árbol simétrico y con adornos",
         badgeIcon: "🌲",
@@ -1355,17 +1415,21 @@ pedidos = ["bici", "libro", "tren", "tren", "robot", "bici", "bici", "lego", "pe
       {
         id: "r4",
         num: 4,
+        boss: true,
         shortLabel: "Reto 4",
         title: "El filtro del Grinch",
-        badgeIcon: "🛡️",
+        badgeIcon: "👑",
         badgeName: "Anti-Grinch",
-        topic: "Listas",
+        topic: "Opcional · Listas",
         difficulty: "★★★",
         file: "plantillas/reto4_grinch.py",
         rewardTemplate: "corona",
         rewardLabel: "🎀 Plantilla Corona",
-        summary: "Limpia la cinta sin repetir juguetes seguidos y halla la racha máxima de carbón.",
+        summary: "Reto Jefe opcional con listas: limpia la cinta sin repetir juguetes seguidos y halla la racha máxima.",
         statementHtml: `
+          <p style="padding:8px 12px;border-radius:8px;background:var(--purple-soft);border:1px solid rgba(192,132,252,0.4);color:#e9d5ff;font-size:0.88rem;">
+            <strong>👑 Reto Jefe (Opcional):</strong> Pensado como reto extra para quien ya maneje listas o termine los retos 1–3 con tiempo.
+          </p>
           <p>El Grinch ha metido <code class="inline">"CARBÓN"</code> por toda la cinta transportadora de regalos. Recorre la lista <code class="inline">cinta</code> para:</p>
           <ol>
             <li>Crear una <strong>nueva lista</strong> solo con los juguetes válidos (sin <code class="inline">"CARBÓN"</code>), pero <strong>sin repetir</strong> el mismo juguete dos veces seguidas en la nueva lista (si tras quitar el carbón quedan dos <code class="inline">"lego"</code> juntos, solo se queda uno).</li>
@@ -1637,7 +1701,11 @@ for fila in mapa:
       const tabsEl = document.getElementById("tabs");
       const items = [
         { id: "retos", label: "🏠 Retos" },
-        ...CHALLENGES.map((c) => ({ id: c.id, label: c.shortLabel, done: !!solved[c.id] })),
+        ...CHALLENGES.map((c) => ({
+          id: c.id,
+          label: c.boss ? `👑 ${c.shortLabel}` : c.shortLabel,
+          done: !!solved[c.id]
+        })),
         { id: "pixelart", label: "🎨 Pixel-Art" },
         { id: "chuleta", label: "📘 Chuleta" }
       ];
@@ -1662,16 +1730,37 @@ for fila in mapa:
     }
 
     function renderProgress() {
-      const count = CHALLENGES.filter((c) => solved[c.id]).length;
-      document.getElementById("progress-count").textContent = `${count}/4`;
-      document.getElementById("rank-pill").textContent = RANKS[count];
-      document.getElementById("progress-bar-fill").style.width = `${(count / 4) * 100}%`;
+      const baseList = CHALLENGES.filter((c) => !c.boss);
+      const bossCh = CHALLENGES.find((c) => c.boss);
+      const baseCount = baseList.filter((c) => solved[c.id]).length;
+      const bossDone = !!(bossCh && solved[bossCh.id]);
 
-      document.getElementById("badge-dots").innerHTML = CHALLENGES.map((c) => `
-        <span class="badge-dot ${solved[c.id] ? "done" : ""}" title="${c.badgeName} (${c.shortLabel})">${c.badgeIcon}</span>
-      `).join("");
+      document.getElementById("progress-count").textContent = bossDone ? `${baseCount}/3 + 👑` : `${baseCount}/3`;
+      let rankText = RANKS[baseCount];
+      if (baseCount === 3 && bossDone) rankText = "👑 Leyenda del Taller";
+      else if (bossDone) rankText = `${RANKS[baseCount]} + 👑 Jefe`;
+      document.getElementById("rank-pill").textContent = rankText;
+      document.getElementById("progress-bar-fill").style.width = `${(baseCount / 3) * 100}%`;
 
-      document.getElementById("victory-banner").classList.toggle("show", count === 4);
+      document.getElementById("badge-dots").innerHTML =
+        baseList.map((c) => `
+          <span class="badge-dot ${solved[c.id] ? "done" : ""}" title="${c.badgeName} (${c.shortLabel})">${c.badgeIcon}</span>
+        `).join("") +
+        `<span class="dot-sep" aria-hidden="true"></span>` +
+        `<span class="badge-dot boss ${bossDone ? "done" : ""}" title="Reto Jefe opcional: ${bossCh.badgeName}">${bossCh.badgeIcon}</span>`;
+
+      const victoryBanner = document.getElementById("victory-banner");
+      victoryBanner.classList.toggle("show", baseCount === 3);
+      if (baseCount === 3) {
+        document.getElementById("victory-title").textContent = bossDone
+          ? "👑 ¡Leyenda del Taller! 3/3 + Reto Jefe"
+          : "🏆 ¡Taller salvado! Eres Maestro de la Navidad";
+        document.getElementById("victory-text").textContent = bossDone
+          ? "Has completado los 3 retos base y también el Reto Jefe opcional. ¡Todas las plantillas bonus están listas!"
+          : "Has superado los 3 retos base. ¿Te atreves con el Reto Jefe opcional o saltas al Pixel-Art?";
+        document.getElementById("victory-boss-btn").style.display = bossDone ? "none" : "inline-flex";
+      }
+
       renderTabs();
       renderChallengeGrid();
       renderTemplatesRow();
@@ -1682,10 +1771,13 @@ for fila in mapa:
       grid.innerHTML = CHALLENGES.map((c) => {
         const isDone = !!solved[c.id];
         return `
-          <article class="challenge-card ${isDone ? "done" : ""}" data-go="${c.id}">
+          <article class="challenge-card ${c.boss ? "boss" : ""} ${isDone ? "done" : ""}" data-go="${c.id}">
             <div class="card-top">
               <span class="card-icon">${c.badgeIcon}</span>
-              <span class="status-pill ${isDone ? "done" : ""}">${isDone ? `✔ ${c.badgeName}` : "Disponible"}</span>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                ${c.boss ? '<span class="boss-pill">Reto Jefe · Opcional</span>' : ""}
+                <span class="status-pill ${isDone ? "done" : ""}">${isDone ? `✔ ${c.badgeName}` : "Disponible"}</span>
+              </div>
             </div>
             <h3>${c.shortLabel}: ${c.title}</h3>
             <p>${c.summary}</p>
@@ -1710,11 +1802,12 @@ for fila in mapa:
         const panel = document.getElementById(`panel-${c.id}`);
         const isDone = !!solved[c.id];
         panel.innerHTML = `
-          <div class="section-card">
+          <div class="section-card" ${c.boss ? 'style="border-color:rgba(192,132,252,0.45);"' : ""}>
             <div class="reto-header">
               <div>
                 <h2 class="reto-title">${c.badgeIcon} ${c.shortLabel}: ${c.title}</h2>
                 <div class="reto-meta">
+                  ${c.boss ? '<span class="boss-pill">Reto Jefe · Opcional</span>' : ""}
                   <span class="topic-pill">${c.topic}</span>
                   <span style="color:var(--gold);">${c.difficulty}</span>
                   <span>Insignia: <strong>${c.badgeName}</strong></span>
@@ -1756,7 +1849,7 @@ for fila in mapa:
               <h3>${isDone ? `🎉 ¡Completado! Insignia «${c.badgeName}» desbloqueada` : "🔐 Validar reto y desbloquear recompensa"}</h3>
               <p>
                 ${isDone
-                  ? `Ya tenéis disponible <strong>${c.rewardLabel}</strong> en la pestaña Pixel-Art.`
+                  ? `Ya tienes disponible <strong>${c.rewardLabel}</strong> en la pestaña Pixel-Art.`
                   : `Cuando funcione con el ejemplo base, prueba este <strong>caso de prueba secreto</strong> en VS Code para ganar la insignia <strong>${c.badgeIcon} ${c.badgeName}</strong> y <strong>${c.rewardLabel}</strong>.`}
               </p>
 
@@ -1791,7 +1884,9 @@ for fila in mapa:
           </div>
         `;
 
-        panel.querySelector("[data-go='retos']").addEventListener("click", () => goToTab("retos"));
+        panel.querySelectorAll("[data-go]").forEach((el) => {
+          el.addEventListener("click", () => goToTab(el.dataset.go));
+        });
 
         panel.querySelector(`[data-verify="${c.id}"]`).addEventListener("submit", (e) => {
           e.preventDefault();
@@ -1809,16 +1904,19 @@ for fila in mapa:
             const wasAlreadySolved = !!solved[c.id];
             solved[c.id] = true;
             saveProgress();
+            const baseDone = CHALLENGES.filter((ch) => !ch.boss && solved[ch.id]).length;
             const totalDone = CHALLENGES.filter((ch) => solved[ch.id]).length;
             renderProgress();
             renderChallengePanels();
-            launchConfetti(totalDone === 4);
+            launchConfetti(baseDone === 3 || c.boss);
             if (!wasAlreadySolved) {
-              showToast(
-                totalDone === 4
-                  ? "🏆 ¡4/4 completados! Eres Maestro de la Navidad"
-                  : `${c.badgeIcon} ¡Insignia «${c.badgeName}» y ${c.rewardLabel} desbloqueadas!`
-              );
+              if (baseDone === 3 && totalDone === 4) {
+                showToast("👑 ¡Leyenda del Taller! 3/3 base + Reto Jefe completados");
+              } else if (baseDone === 3 && !c.boss) {
+                showToast("🏆 ¡3/3 completados! Eres Maestro de la Navidad");
+              } else {
+                showToast(`${c.badgeIcon} ¡Insignia «${c.badgeName}» y ${c.rewardLabel} desbloqueadas!`);
+              }
             } else {
               showToast("✅ ¡Respuesta correcta!");
             }
@@ -1871,7 +1969,8 @@ for fila in mapa:
       if (!tpl) return;
       if (tpl.unlockedBy && !solved[tpl.unlockedBy]) {
         const ch = CHALLENGES.find((c) => c.id === tpl.unlockedBy);
-        showToast(`🔒 Resuelve el ${ch.shortLabel} para desbloquear ${tpl.name}`);
+        const label = ch.boss ? `${ch.shortLabel} (Reto Jefe)` : ch.shortLabel;
+        showToast(`🔒 Resuelve el ${label} para desbloquear ${tpl.name}`);
         return;
       }
       pushUndo();
