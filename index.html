@@ -1,0 +1,2088 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Taller de Papá Noel · Python</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-soft: #111c33;
+      --card: #162033;
+      --card-hover: #1c2942;
+      --code-bg: #0b1120;
+      --border: #263552;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.14);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.15);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.15);
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.14);
+      --radius: 12px;
+      --mono: "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(239, 68, 68, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 4%, rgba(34, 197, 94, 0.09), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    a { color: var(--blue); }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 10px 14px 0;
+    }
+
+    .brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      margin-bottom: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 750;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .progress-widget {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rank-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      border-radius: 999px;
+      padding: 3px 10px;
+      white-space: nowrap;
+    }
+
+    .badge-dots {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .badge-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      opacity: 0.42;
+      filter: grayscale(1);
+      transition: transform 0.25s ease, opacity 0.25s ease, border-color 0.25s ease, filter 0.25s ease;
+    }
+
+    .badge-dot.done {
+      opacity: 1;
+      filter: none;
+      border-color: var(--green);
+      background: var(--green-soft);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.35);
+      transform: scale(1.05);
+    }
+
+    .progress-count {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      min-width: 28px;
+    }
+
+    .progress-bar-track {
+      height: 4px;
+      background: var(--bg-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--green), var(--gold));
+      transition: width 0.35s ease;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 0;
+      scrollbar-width: thin;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+      background: rgba(251, 191, 36, 0.07);
+    }
+
+    .tab-btn .check {
+      color: var(--green);
+      font-size: 0.8rem;
+    }
+
+    /* Main */
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px 14px 48px;
+    }
+
+    .panel { display: none; animation: fadeIn 0.2s ease; }
+    .panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero / Cards */
+    .hero {
+      background: linear-gradient(135deg, rgba(22, 32, 51, 0.96), rgba(17, 28, 51, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+      line-height: 1.25;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .victory-banner {
+      display: none;
+      margin-bottom: 16px;
+      padding: 16px 18px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.18), rgba(251, 191, 36, 0.16));
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .victory-banner.show { display: flex; }
+
+    .victory-banner h2 {
+      margin: 0 0 2px;
+      font-size: 1.15rem;
+      color: var(--gold);
+    }
+
+    .victory-banner p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .challenge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .challenge-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, transform 0.18s ease, background 0.18s ease;
+    }
+
+    .challenge-card:hover {
+      border-color: var(--gold);
+      background: var(--card-hover);
+      transform: translateY(-2px);
+    }
+
+    .challenge-card.done {
+      border-color: rgba(34, 197, 94, 0.6);
+      background: linear-gradient(180deg, rgba(34, 197, 94, 0.08), var(--card));
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-icon {
+      font-size: 1.65rem;
+      line-height: 1;
+    }
+
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .status-pill.done {
+      background: var(--green-soft);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .challenge-card h3 {
+      margin: 0;
+      font-size: 1.04rem;
+      line-height: 1.3;
+    }
+
+    .challenge-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.78rem;
+    }
+
+    .topic-pill {
+      background: var(--blue-soft);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .reward-note {
+      font-size: 0.78rem;
+      color: var(--gold);
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+    }
+
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .reto-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .reto-title {
+      margin: 0 0 6px;
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reto-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .reto-body p {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+    }
+
+    .reto-body ul, .reto-body ol {
+      margin: 6px 0 12px;
+      padding-left: 20px;
+      font-size: 0.93rem;
+    }
+
+    .reto-body li { margin-bottom: 4px; }
+
+    code.inline {
+      font-family: var(--mono);
+      font-size: 0.86em;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 5px;
+      color: #fde68a;
+    }
+
+    /* Code blocks */
+    .code-wrap {
+      margin: 12px 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--code-bg);
+    }
+
+    .code-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      background: #11192c;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .code-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    pre {
+      margin: 0;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: #f1f5f9;
+    }
+
+    .output-box {
+      background: #071019;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin: 12px 0;
+    }
+
+    .output-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #86efac;
+      margin-bottom: 4px;
+    }
+
+    .output-box pre {
+      padding: 0;
+      color: #dcfce7;
+      font-size: 0.86rem;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #1e2d47;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      background: #273a5a;
+      border-color: #3b537d;
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fffbeb;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: var(--gold);
+    }
+
+    .btn-green {
+      background: #15803d;
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #f0fdf4;
+    }
+
+    .btn-green:hover {
+      background: #16a34a;
+    }
+
+    .btn-copied {
+      background: var(--green-soft) !important;
+      border-color: var(--green) !important;
+      color: #86efac !important;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--muted);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* Hints / Accordions */
+    .hints {
+      display: grid;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    details {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    details[open] {
+      border-color: rgba(251, 191, 36, 0.4);
+    }
+
+    summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    summary::after {
+      content: "Mostrar";
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+    }
+
+    details[open] summary::after { content: "Ocultar"; }
+
+    .details-body {
+      padding: 0 14px 12px;
+      font-size: 0.9rem;
+      color: var(--text);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    /* Verification box */
+    .verify-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.08), rgba(22, 32, 51, 0.95));
+    }
+
+    .verify-box.solved {
+      border-color: rgba(34, 197, 94, 0.55);
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.14), rgba(22, 32, 51, 0.95));
+    }
+
+    .verify-box h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .verify-box.solved h3 { color: #86efac; }
+
+    .verify-box p {
+      margin: 0 0 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .verify-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .text-input {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      padding: 8px 11px;
+      min-width: 190px;
+      flex: 1;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2);
+    }
+
+    .verify-feedback {
+      margin-top: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    .verify-feedback.ok { color: #86efac; }
+    .verify-feedback.err { color: var(--red); }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .shake { animation: shake 0.28s ease; }
+
+    /* Pixel-Art Editor */
+    .emoji-link-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(22, 32, 51, 0.9));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .emoji-link-banner p {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .pixel-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .pixel-layout { grid-template-columns: 1fr; }
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .toolbar-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .size-btn.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .templates-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tpl-btn {
+      font-size: 0.78rem;
+      padding: 5px 9px;
+    }
+
+    .tpl-btn.locked {
+      opacity: 0.6;
+      border-style: dashed;
+    }
+
+    .palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-soft);
+      border: 2px solid var(--border);
+      border-radius: 9px;
+      padding: 5px 9px;
+      cursor: pointer;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: border-color 0.12s ease, transform 0.1s ease;
+    }
+
+    .swatch .em { font-size: 1.15rem; line-height: 1; font-family: var(--sans); }
+    .swatch.active {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      transform: translateY(-1px);
+    }
+
+    .emoji-editor {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .emoji-editor-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+
+    .emoji-input {
+      width: 68px;
+      text-align: center;
+      font-size: 1.25rem;
+      padding: 4px 6px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+    }
+
+    .quick-emojis {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .quick-emoji-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .quick-emoji-btn:hover {
+      border-color: var(--gold);
+      transform: scale(1.08);
+    }
+
+    .pixel-grid-wrap {
+      display: flex;
+      justify-content: center;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .pixel-grid {
+      display: grid;
+      gap: 3px;
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .pixel-cell {
+      aspect-ratio: 1;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 5px;
+      background: #141d30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(0.95rem, 3.2vw, 1.55rem);
+      cursor: crosshair;
+      line-height: 1;
+      transition: transform 0.06s ease;
+    }
+
+    .pixel-cell:hover {
+      border-color: var(--gold);
+      z-index: 1;
+    }
+
+    .pixel-cell.dense {
+      font-size: clamp(0.75rem, 2.3vw, 1.15rem);
+    }
+
+    .pixel-tip {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 4px 0 0;
+    }
+
+    /* Cheat sheet */
+    .cheat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .cheat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .cheat-card h3 {
+      margin: 0 0 8px;
+      font-size: 0.98rem;
+      color: var(--gold);
+    }
+
+    .cheat-card ul {
+      margin: 0 0 8px;
+      padding-left: 18px;
+      font-size: 0.87rem;
+    }
+
+    .cheat-card li { margin-bottom: 4px; }
+
+    /* Footer */
+    .footer-note {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .reset-link {
+      background: none;
+      border: none;
+      color: var(--muted);
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 0.76rem;
+      padding: 0;
+    }
+
+    .reset-link:hover { color: var(--red); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #102a1d;
+      border: 1px solid var(--green);
+      color: #dcfce7;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    /* Print (Chuleta) */
+    @media print {
+      body { background: #fff; color: #111; }
+      .topbar, .no-print, #confetti-canvas, .toast { display: none !important; }
+      main { max-width: 100%; padding: 0; }
+      .panel { display: none !important; }
+      #panel-chuleta { display: block !important; }
+      .cheat-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .cheat-card {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        break-inside: avoid;
+        color: #111;
+      }
+      .cheat-card h3 { color: #0f172a; }
+      .code-wrap { border-color: #cbd5e1; background: #f8fafc; }
+      .code-toolbar { display: none; }
+      pre, code.inline { color: #0f172a; background: #f8fafc; border-color: #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <span>🎄 El Taller de Papá Noel</span>
+          <span class="tag">Python</span>
+        </div>
+        <div class="progress-widget" aria-label="Progreso del taller">
+          <span class="rank-pill" id="rank-pill">🧑‍🎓 Aprendiz</span>
+          <div class="badge-dots" id="badge-dots"></div>
+          <span class="progress-count" id="progress-count">0/4</span>
+        </div>
+      </div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progress-bar-fill"></div>
+      </div>
+      <nav class="tabs" id="tabs" aria-label="Navegación principal"></nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB: TABLERO DE RETOS -->
+    <section class="panel active" id="panel-retos">
+      <div class="hero">
+        <h1>Salva la Navidad con Python</h1>
+        <p>
+          Elige <strong>por qué reto empezar</strong> (puedes hacerlos en cualquier orden).
+          Programa en <strong>VS Code</strong>, valida el <strong>caso de prueba secreto</strong> en cada reto
+          y desbloquea insignias + plantillas especiales para tu <strong>Pixel-Art</strong> final.
+        </p>
+      </div>
+
+      <div class="victory-banner" id="victory-banner">
+        <div>
+          <h2>🏆 ¡Taller salvado! Eres Maestro de la Navidad</h2>
+          <p>Habéis superado los 4 retos y desbloqueado todas las plantillas bonus del Pixel-Art.</p>
+        </div>
+        <button class="btn btn-primary" data-go="pixelart">🎨 Ir al Pixel-Art</button>
+      </div>
+
+      <div class="challenge-grid" id="challenge-grid"></div>
+
+      <div class="footer-note">
+        Consejo: coloca el navegador en media pantalla (<code class="inline">Win + ←</code>) y <strong>VS Code</strong> en la otra mitad (<code class="inline">Win + →</code>).
+        &nbsp;·&nbsp;
+        <button class="reset-link" id="reset-progress-btn" type="button">Reiniciar progreso</button>
+      </div>
+    </section>
+
+    <!-- RETOS 1-4 (se generan por JS) -->
+    <section class="panel" id="panel-r1"></section>
+    <section class="panel" id="panel-r2"></section>
+    <section class="panel" id="panel-r3"></section>
+    <section class="panel" id="panel-r4"></section>
+
+    <!-- TAB: PIXEL-ART -->
+    <section class="panel" id="panel-pixelart">
+      <div class="section-card">
+        <h2 style="margin:0 0 6px;font-size:1.25rem;">🎨 Fábrica de Pixel-Art Navideño</h2>
+        <p style="margin:0 0 12px;color:var(--muted);font-size:0.93rem;">
+          Primero copia el código base en <strong>VS Code</strong> para ver aparecer el árbol en la consola.
+          Después, usa el generador de abajo (o edita el código a mano) para crear tu propio dibujo navideño.
+        </p>
+
+        <div class="code-wrap">
+          <div class="code-toolbar">
+            <span>Parte 1 · Código base inicial (pixel_art.py)</span>
+            <div class="code-actions">
+              <button class="btn btn-primary copy-btn" data-copy-id="pixel-base-code">📋 Copiar código</button>
+              <a class="btn" href="plantillas/pixel_art.py" download>⬇ .py</a>
+            </div>
+          </div>
+          <pre id="pixel-base-code"></pre>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="emoji-link-banner">
+          <div>
+            <strong style="color:#7dd3fc;">¿Buscas más emoticonos?</strong>
+            <p>Copia cualquier emoji y pégalo en el campo de símbolo de abajo (o directo en <code class="inline">simbolos</code> en VS Code).</p>
+          </div>
+          <a class="btn btn-primary" href="https://emojikeyboard.top/es/" target="_blank" rel="noopener noreferrer">
+            😀 Abrir emojikeyboard.top/es ↗
+          </a>
+        </div>
+
+        <div class="pixel-layout">
+          <div>
+            <div class="toolbar-group">
+              <span class="toolbar-label">Tamaño:</span>
+              <button class="btn size-btn active" data-size="7">7×7</button>
+              <button class="btn size-btn" data-size="9">9×9</button>
+              <button class="btn size-btn" data-size="11">11×11</button>
+              <button class="btn btn-ghost" id="px-undo" title="Deshacer">↩ Deshacer</button>
+              <button class="btn btn-ghost" id="px-fill">Rellenar con 0</button>
+            </div>
+
+            <div class="toolbar-label" style="margin-bottom:5px;">Plantillas (los retos desbloquean las bonus):</div>
+            <div class="templates-row" id="templates-row"></div>
+
+            <div class="toolbar-label" style="margin-bottom:5px;">Pincel activo (toca para elegir):</div>
+            <div class="palette" id="palette"></div>
+
+            <div class="emoji-editor">
+              <div class="emoji-editor-row">
+                <span>Emoji para <strong id="selected-key-label">"1"</strong>:</span>
+                <input class="emoji-input" id="custom-emoji-input" type="text" maxlength="12" aria-label="Emoji personalizado" />
+                <button class="btn" id="apply-emoji-btn" type="button">Usar</button>
+                <button class="btn" id="add-symbol-btn" type="button">+ Añadir símbolo</button>
+              </div>
+              <div class="quick-emojis" id="quick-emojis" aria-label="Emojis rápidos"></div>
+            </div>
+
+            <div class="pixel-grid-wrap">
+              <div class="pixel-grid" id="pixel-grid"></div>
+            </div>
+            <p class="pixel-tip">
+              Haz clic o arrastra para pintar. Consejo: los cuadrados/círculos y emojis simples suelen alinearse mejor en la terminal de VS Code.
+            </p>
+          </div>
+
+          <div>
+            <div class="code-wrap" style="margin-top:0;">
+              <div class="code-toolbar">
+                <span>Código Python generado</span>
+                <button class="btn btn-green copy-btn" data-copy-id="pixel-generated-code">📋 Copiar Python</button>
+              </div>
+              <pre id="pixel-generated-code"></pre>
+            </div>
+            <p class="pixel-tip">
+              Pégalo entero en tu archivo <code class="inline">pixel_art.py</code> de VS Code y dale a ejecutar.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: CHULETA -->
+    <section class="panel" id="panel-chuleta">
+      <div class="hero" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h1 style="font-size:1.2rem;">📘 Formulario de Apoyo de Python</h1>
+          <p>Chuleta rápida para consultar sintaxis sin salir de la página.</p>
+        </div>
+        <button class="btn no-print" type="button" onclick="window.print()">🖨 Imprimir chuleta</button>
+      </div>
+
+      <div class="cheat-grid">
+        <div class="cheat-card">
+          <h3>Comparadores y Lógica</h3>
+          <ul>
+            <li>Igual a: <code class="inline">==</code> &nbsp;|&nbsp; Distinto de: <code class="inline">!=</code></li>
+            <li>Mayor / Menor: <code class="inline">&gt;</code>, <code class="inline">&lt;</code></li>
+            <li>Mayor o igual / Menor o igual: <code class="inline">&gt;=</code>, <code class="inline">&lt;=</code></li>
+            <li>Combinar: <code class="inline">and</code> (ambas ciertas), <code class="inline">or</code> (al menos una), <code class="inline">not</code> (lo contrario)</li>
+          </ul>
+        </div>
+
+        <div class="cheat-card">
+          <h3>Condicionales</h3>
+          <div class="code-wrap" style="margin:0;">
+            <div class="code-toolbar">
+              <span>if / elif / else</span>
+              <button class="btn copy-btn" data-copy-id="ch-if">Copiar</button>
+            </div>
+            <pre id="ch-if">if condicion_1:
+    # Si condicion_1 es cierta
+elif condicion_2:
+    # Si la anterior era falsa y esta es cierta
+else:
+    # Si ninguna fue cierta</pre>
+          </div>
+        </div>
+
+        <div class="cheat-card">
+          <h3>Bucles</h3>
+          <div class="code-wrap" style="margin:0;">
+            <div class="code-toolbar">
+              <span>for</span>
+              <button class="btn copy-btn" data-copy-id="ch-for">Copiar</button>
+            </div>
+            <pre id="ch-for"># Números de 0 a n-1
+for i in range(n):
+    print(i)
+
+# Elementos de una lista
+for elemento in lista:
+    print(elemento)</pre>
+          </div>
+        </div>
+
+        <div class="cheat-card">
+          <h3>Listas</h3>
+          <ul>
+            <li>Longitud: <code class="inline">len(lista)</code></li>
+            <li>Añadir al final: <code class="inline">lista.append(valor)</code></li>
+            <li>Primero: <code class="inline">lista[0]</code> &nbsp;|&nbsp; Último: <code class="inline">lista[-1]</code></li>
+            <li>¿Vacía?: <code class="inline">len(lista) == 0</code> (o <code class="inline">not lista</code>)</li>
+            <li>¿Está dentro?: <code class="inline">if valor in lista:</code></li>
+          </ul>
+          <div class="code-wrap" style="margin:8px 0 0;">
+            <div class="code-toolbar">
+              <span>Desempaquetar sublistas</span>
+              <button class="btn copy-btn" data-copy-id="ch-unpack">Copiar</button>
+            </div>
+            <pre id="ch-unpack">for nombre, buenas, travesuras in ninos:
+    print(nombre, buenas)</pre>
+          </div>
+        </div>
+
+        <div class="cheat-card">
+          <h3>Diccionarios</h3>
+          <div class="code-wrap" style="margin:0 0 8px;">
+            <div class="code-toolbar">
+              <span>Comprobar clave (evita KeyError)</span>
+              <button class="btn copy-btn" data-copy-id="ch-dict">Copiar</button>
+            </div>
+            <pre id="ch-dict">if clave in diccionario:
+    print(diccionario[clave])</pre>
+          </div>
+          <ul>
+            <li>Leer valor: <code class="inline">diccionario[clave]</code></li>
+            <li>Restar 1: <code class="inline">diccionario[clave] -= 1</code></li>
+          </ul>
+        </div>
+
+        <div class="cheat-card">
+          <h3>Cadenas de texto (<code class="inline">str</code>)</h3>
+          <ul>
+            <li>Repetir texto: <code class="inline">"*" * 5</code> → <code class="inline">"*****"</code></li>
+            <li>Con comas: <code class="inline">print("Total:", numero)</code></li>
+            <li>Con f-string: <code class="inline">print(f"Total: {numero}")</code></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "taller_navidad_python_v1";
+
+    const RANKS = [
+      "🧑‍🎓 Aprendiz",
+      "🧝 Elfo Junior",
+      "🛠️ Elfo Oficial",
+      "🎅 Jefe de Taller",
+      "🏆 Maestro de la Navidad"
+    ];
+
+    const CHALLENGES = [
+      {
+        id: "r1",
+        num: 1,
+        shortLabel: "Reto 1",
+        title: "Inventario y falta de stock",
+        badgeIcon: "📦",
+        badgeName: "Logística",
+        topic: "Diccionarios",
+        difficulty: "★☆☆",
+        file: "plantillas/reto1_inventario.py",
+        rewardTemplate: "regalo",
+        rewardLabel: "🎁 Plantilla Regalo",
+        summary: "Cuenta cuántos pedidos no se pueden cubrir porque se agota el stock o no existen.",
+        statementHtml: `
+          <p>
+            Los duendes tienen una lista de <code class="inline">pedidos</code> (con juguetes repetidos) y un diccionario
+            <code class="inline">stock</code> con las unidades que hay en el almacén.
+          </p>
+          <p>
+            Escribe un programa que indique <strong>cuántos pedidos no se pueden cubrir</strong> porque se agota el stock
+            o porque el juguete ni siquiera existe (recuerda ir restando del stock cada vez que entregas un juguete).
+          </p>
+        `,
+        template: `stock = {"tren": 2, "bici": 1, "lego": 3, "peluche": 1}
+pedidos = ["tren", "bici", "bici", "lego", "tren", "tren", "dron", "peluche"]
+
+# Tu código aquí 👇
+`,
+        expected: "3\n(no se cubren la segunda 'bici', el tercer 'tren' ni el 'dron')",
+        hint1: `Antes de comprobar si queda stock de un juguete, pregunta primero si ese juguete existe en el diccionario <code class="inline">stock</code> (si no, te dará <code class="inline">KeyError</code>).`,
+        hint2: `Cuando entregues un juguete, no basta con comprobar <code class="inline">stock[juguete] &gt; 0</code>; tienes que restarle <code class="inline">1</code> (<code class="inline">stock[juguete] -= 1</code>) para el siguiente pedido.`,
+        secretCode: `stock = {"tren": 1, "bici": 2, "lego": 2, "peluche": 1, "libro": 2}
+pedidos = ["bici", "libro", "tren", "tren", "robot", "bici", "bici", "lego", "peluche", "peluche", "patin", "lego", "lego"]`,
+        secretPrompt: "Sustituye stock y pedidos por este caso secreto, ejecútalo en VS Code e introduce el número de pedidos sin cubrir:",
+        secretPlaceholder: "Ej: 3",
+        secretHash: "cfc13a73"
+      },
+      {
+        id: "r2",
+        num: 2,
+        shortLabel: "Reto 2",
+        title: "El algoritmo del reparto justo",
+        badgeIcon: "⚖️",
+        badgeName: "Juez Justo",
+        topic: "Condicionales",
+        difficulty: "★★☆",
+        file: "plantillas/reto2_reparto.py",
+        rewardTemplate: "muneco",
+        rewardLabel: "⛄ Plantilla Muñeco",
+        summary: "Clasifica a cada niño según sus acciones siguiendo reglas en orden y halla el récord.",
+        statementHtml: `
+          <p>
+            Tenemos una lista de sublistas donde cada elemento es <code class="inline">[nombre, buenas_acciones, travesuras]</code>.
+            Papá Noel sigue estas reglas <strong>en orden</strong>:
+          </p>
+          <ul>
+            <li>Si tiene <strong>el doble o más</strong> de buenas acciones que de travesuras (<code class="inline">buenas &gt;= 2 * travesuras</code>), recibe <code class="inline">"REGALO DOBLE"</code>.</li>
+            <li>Si tiene <strong>más</strong> buenas acciones que travesuras, recibe <code class="inline">"REGALO"</code>.</li>
+            <li>Si tiene <strong>igual o más</strong> travesuras, pero al menos 5 buenas acciones, recibe <code class="inline">"AVISO"</code>.</li>
+            <li>En cualquier otro caso, recibe <code class="inline">"CARBÓN"</code>.</li>
+          </ul>
+          <p>Imprime el veredicto de cada niño con su nombre, y al final indica <strong>el nombre del niño con más buenas acciones</strong>.</p>
+        `,
+        template: `ninos = [
+    ["Lucía", 12, 4],
+    ["Mateo", 6, 6],
+    ["Sofía", 15, 10],
+    ["Lucas", 3, 5],
+    ["Elena", 20, 2]
+]
+
+# Tu código aquí 👇
+`,
+        expected: "Lucía: REGALO DOBLE\nMateo: AVISO\nSofía: REGALO\nLucas: CARBÓN\nElena: REGALO DOBLE\nRécord: Elena con 20",
+        hint1: `El orden de los <code class="inline">if / elif</code> importa muchísimo. Si compruebas primero <code class="inline">buenas &gt; travesuras</code>, nunca llegarás a evaluar "el doble o más".`,
+        hint2: `Para guardar el récord, crea dos variables <em>antes</em> del bucle (<code class="inline">max_acciones = -1</code> y <code class="inline">mejor_nino = ""</code>) y actualízalas solo cuando encuentres un valor estrictamente mayor.`,
+        secretCode: `ninos = [
+    ["Hugo", 10, 5],
+    ["Carla", 8, 9],
+    ["Leo", 14, 10],
+    ["Noa", 4, 4],
+    ["Diego", 18, 3],
+    ["Sara", 5, 5],
+    ["Martín", 7, 12],
+    ["Pablo", 25, 15],
+    ["Alma", 12, 0]
+]`,
+        secretPrompt: "Prueba esta lista y escribe cuántos reciben DOBLE-REGALO-AVISO-CARBÓN seguido del nombre del récord (formato del ejemplo base: 2-1-1-1-Elena):",
+        secretPlaceholder: "Ej: 2-1-1-1-Elena",
+        secretHash: "0cb2a7a3"
+      },
+      {
+        id: "r3",
+        num: 3,
+        shortLabel: "Reto 3",
+        title: "El árbol simétrico y con adornos",
+        badgeIcon: "🌲",
+        badgeName: "Arquitecto",
+        topic: "Bucles",
+        difficulty: "★★☆",
+        file: "plantillas/reto3_arbol.py",
+        rewardTemplate: "gorro",
+        rewardLabel: "🎅 Plantilla Gorro",
+        summary: "Dibuja un árbol de Navidad centrado con estrella, ramas impares y tronco de 2 filas.",
+        statementHtml: `
+          <p>
+            Dada una <code class="inline">altura</code>, dibuja en consola un árbol de Navidad <strong>centrado</strong>,
+            con una estrella (<code class="inline">+</code>) en la punta, ramas formadas por un número impar de asteriscos
+            (<code class="inline">1, 3, 5, 7...</code>) y un tronco (<code class="inline">#</code>) centrado en la base de 2 filas de alto.
+          </p>
+        `,
+        template: `altura = 5
+
+# Tu código aquí 👇
+`,
+        expected: "    +\n    *\n   ***\n  *****\n *******\n*********\n    #\n    #",
+        hint1: `Fíjate en la relación con el número de fila <code class="inline">i</code> (empezando en <code class="inline">0</code>): los espacios bajan de 1 en 1 (<code class="inline">altura - 1 - i</code>) y los asteriscos suben de 2 en 2 (<code class="inline">2 * i + 1</code>).`,
+        hint2: `Tanto la estrella (<code class="inline">+</code>) como cada fila del tronco (<code class="inline">#</code>) llevan exactamente la misma cantidad de espacios a la izquierda que la primera fila de asteriscos (<code class="inline">altura - 1</code>).`,
+        secretCode: `altura = 12`,
+        secretPrompt: "Cambia altura = 12 en tu programa. Escribe cuántos asteriscos (*) hay en total en TODAS las ramas y cuántos espacios lleva la estrella (+) delante (formato para altura = 5: 25-4):",
+        secretPlaceholder: "Ej: 25-4",
+        secretHash: "64ffca0d"
+      },
+      {
+        id: "r4",
+        num: 4,
+        shortLabel: "Reto 4",
+        title: "El filtro del Grinch",
+        badgeIcon: "🛡️",
+        badgeName: "Anti-Grinch",
+        topic: "Listas",
+        difficulty: "★★★",
+        file: "plantillas/reto4_grinch.py",
+        rewardTemplate: "corona",
+        rewardLabel: "🎀 Plantilla Corona",
+        summary: "Limpia la cinta sin repetir juguetes seguidos y halla la racha máxima de carbón.",
+        statementHtml: `
+          <p>El Grinch ha metido <code class="inline">"CARBÓN"</code> por toda la cinta transportadora de regalos. Recorre la lista <code class="inline">cinta</code> para:</p>
+          <ol>
+            <li>Crear una <strong>nueva lista</strong> solo con los juguetes válidos (sin <code class="inline">"CARBÓN"</code>), pero <strong>sin repetir</strong> el mismo juguete dos veces seguidas en la nueva lista (si tras quitar el carbón quedan dos <code class="inline">"lego"</code> juntos, solo se queda uno).</li>
+            <li>Contar cuál fue la <strong>racha más larga</strong> de <code class="inline">"CARBÓN"</code> seguidos en la cinta original.</li>
+          </ol>
+        `,
+        template: `cinta = ["bici", "CARBÓN", "CARBÓN", "lego", "CARBÓN", "lego", "peluche", "CARBÓN", "CARBÓN", "CARBÓN", "libro"]
+
+# Tu código aquí 👇
+`,
+        expected: "['bici', 'lego', 'peluche', 'libro']\nRacha máxima de carbón: 3",
+        hint1: `Para evitar dos juguetes iguales seguidos, comprueba que la lista limpia esté vacía <strong>o</strong> que su último elemento (<code class="inline">limpia[-1]</code>) sea distinto al actual antes de hacer <code class="inline">.append()</code>.`,
+        hint2: `Para la racha de carbón usa dos contadores: <code class="inline">racha_actual</code> (sube en 1 con <code class="inline">"CARBÓN"</code> y vuelve a <code class="inline">0</code> con un juguete) y <code class="inline">racha_maxima</code> (guarda el máximo alcanzado).`,
+        secretCode: `cinta = ["tren", "CARBÓN", "CARBÓN", "tren", "CARBÓN", "dron", "dron", "CARBÓN", "CARBÓN", "CARBÓN", "CARBÓN", "libro", "CARBÓN", "libro", "peluche", "bici", "bici"]`,
+        secretPrompt: "Prueba esta cinta secreta y escribe cuántos juguetes quedan en la lista limpia y cuál es la racha máxima de CARBÓN (formato para la cinta base: 4-3):",
+        secretPlaceholder: "Ej: 4-3",
+        secretHash: "321cebe8"
+      }
+    ];
+
+    const BASE_PIXEL_CODE = `# --- FÁBRICA DE PIXEL-ART NAVIDEÑO ---
+# 0 -> ⬜ (nieve)      | 1 -> 🟩 (árbol)
+# 2 -> 🟨 (estrella)   | 3 -> 🟫 (tronco)
+# 4 -> 🔴 (bola roja)  | 5 -> 🔵 (bola azul)
+# Más emojis: https://emojikeyboard.top/es/
+
+simbolos = {
+    "0": "⬜",
+    "1": "🟩",
+    "2": "🟨",
+    "3": "🟫",
+    "4": "🔴",
+    "5": "🔵"
+}
+
+mapa = [
+    "0002000",
+    "0001000",
+    "0011100",
+    "0111110",
+    "1111111",
+    "0003000",
+    "0003000"
+]
+
+# No hace falta tocar nada de aquí abajo 👇
+for fila in mapa:
+    linea = ""
+    for pixel in fila:
+        linea = linea + simbolos[pixel]
+    print(linea)`;
+
+    const PIXEL_TEMPLATES = {
+      arbol: {
+        name: "🎄 Árbol base",
+        unlockedBy: null,
+        symbols: { "0": "⬜", "1": "🟩", "2": "🟨", "3": "🟫", "4": "🔴", "5": "🔵" },
+        map: [
+          "0002000",
+          "0001000",
+          "0011100",
+          "0111110",
+          "1111111",
+          "0003000",
+          "0003000"
+        ]
+      },
+      regalo: {
+        name: "🎁 Regalo",
+        unlockedBy: "r1",
+        symbols: { "0": "⬜", "1": "🟥", "2": "🟨", "3": "🟫", "4": "🔴", "5": "🔵" },
+        map: [
+          "0020200",
+          "0002000",
+          "1112111",
+          "1112111",
+          "2222222",
+          "1112111",
+          "1112111"
+        ]
+      },
+      muneco: {
+        name: "⛄ Muñeco",
+        unlockedBy: "r2",
+        symbols: { "0": "🟦", "1": "⬜", "2": "⬛", "3": "🟧", "4": "🟥", "5": "🔵" },
+        map: [
+          "0022200",
+          "0222220",
+          "0121210",
+          "0113110",
+          "0044400",
+          "0112110",
+          "1112111"
+        ]
+      },
+      gorro: {
+        name: "🎅 Gorro",
+        unlockedBy: "r3",
+        symbols: { "0": "🟦", "1": "🟥", "2": "⬜", "3": "🟫", "4": "🟨", "5": "🔵" },
+        map: [
+          "0001122",
+          "0011112",
+          "0111110",
+          "0111100",
+          "0111100",
+          "2222220",
+          "2222220"
+        ]
+      },
+      corona: {
+        name: "🎀 Corona",
+        unlockedBy: "r4",
+        symbols: { "0": "⬜", "1": "🟩", "2": "🔴", "3": "🟨", "4": "🟥", "5": "🔵" },
+        map: [
+          "0011100",
+          "0121210",
+          "1100011",
+          "1200021",
+          "1100011",
+          "0113110",
+          "0023200"
+        ]
+      }
+    };
+
+    const QUICK_EMOJIS = [
+      "⬜", "⬛", "🟥", "🟩", "🟦", "🟨", "🟧", "🟪", "🟫",
+      "🔴", "🔵", "🟡", "🟢", "🎄", "🎁", "⛄", "🎅", "🦌",
+      "⭐", "🔔", "❄️", "🍪", "🧦", "🕯️"
+    ];
+
+    // --- State ---
+    let solved = loadProgress();
+    let activeTab = "retos";
+
+    // Pixel-Art state
+    let pxSize = 7;
+    let pxSymbols = { ...PIXEL_TEMPLATES.arbol.symbols };
+    let pxGrid = PIXEL_TEMPLATES.arbol.map.map((row) => row.split(""));
+    let pxSelectedKey = "1";
+    let pxPainting = false;
+    let pxUndoStack = [];
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return typeof parsed === "object" && parsed !== null ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(solved));
+      } catch {
+        // Ignorar si el navegador restringe localStorage
+      }
+    }
+
+    function hashAns(retoId, ans) {
+      const norm = ans.trim().toLowerCase().replace(/\s+/g, "");
+      const s = `navidad2026:${retoId}:${norm}`;
+      let h = 2166136261;
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return h.toString(16).padStart(8, "0");
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function copyText(text, btn) {
+      const done = () => {
+        if (btn) {
+          const orig = btn.dataset.origLabel || btn.textContent;
+          btn.dataset.origLabel = orig;
+          btn.textContent = "✅ ¡Copiado!";
+          btn.classList.add("btn-copied");
+          setTimeout(() => {
+            btn.textContent = orig;
+            btn.classList.remove("btn-copied");
+          }, 1400);
+        }
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    // --- Confetti ---
+    function launchConfetti(big = false) {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#fbbf24", "#22c55e", "#ef4444", "#38bdf8", "#ffffff"];
+      const count = big ? 130 : 65;
+      const pieces = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 140,
+        w: 6 + Math.random() * 6,
+        h: 4 + Math.random() * 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 4.5,
+        vy: 3 + Math.random() * 4.5,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.25
+      }));
+
+      let frames = 0;
+      const maxFrames = big ? 150 : 100;
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const p of pieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+        frames++;
+        if (frames < maxFrames) {
+          requestAnimationFrame(frame);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // --- Navigation & Progress ---
+    function renderTabs() {
+      const tabsEl = document.getElementById("tabs");
+      const items = [
+        { id: "retos", label: "🏠 Retos" },
+        ...CHALLENGES.map((c) => ({ id: c.id, label: c.shortLabel, done: !!solved[c.id] })),
+        { id: "pixelart", label: "🎨 Pixel-Art" },
+        { id: "chuleta", label: "📘 Chuleta" }
+      ];
+      tabsEl.innerHTML = items.map((t) => `
+        <button class="tab-btn ${activeTab === t.id ? "active" : ""}" data-tab="${t.id}" type="button">
+          ${t.label}${t.done ? '<span class="check">✔</span>' : ""}
+        </button>
+      `).join("");
+
+      tabsEl.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => goToTab(btn.dataset.tab));
+      });
+    }
+
+    function goToTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+      const target = document.getElementById(`panel-${tabId}`);
+      if (target) target.classList.add("active");
+      renderTabs();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderProgress() {
+      const count = CHALLENGES.filter((c) => solved[c.id]).length;
+      document.getElementById("progress-count").textContent = `${count}/4`;
+      document.getElementById("rank-pill").textContent = RANKS[count];
+      document.getElementById("progress-bar-fill").style.width = `${(count / 4) * 100}%`;
+
+      document.getElementById("badge-dots").innerHTML = CHALLENGES.map((c) => `
+        <span class="badge-dot ${solved[c.id] ? "done" : ""}" title="${c.badgeName} (${c.shortLabel})">${c.badgeIcon}</span>
+      `).join("");
+
+      document.getElementById("victory-banner").classList.toggle("show", count === 4);
+      renderTabs();
+      renderChallengeGrid();
+      renderTemplatesRow();
+    }
+
+    function renderChallengeGrid() {
+      const grid = document.getElementById("challenge-grid");
+      grid.innerHTML = CHALLENGES.map((c) => {
+        const isDone = !!solved[c.id];
+        return `
+          <article class="challenge-card ${isDone ? "done" : ""}" data-go="${c.id}">
+            <div class="card-top">
+              <span class="card-icon">${c.badgeIcon}</span>
+              <span class="status-pill ${isDone ? "done" : ""}">${isDone ? `✔ ${c.badgeName}` : "Disponible"}</span>
+            </div>
+            <h3>${c.shortLabel}: ${c.title}</h3>
+            <p>${c.summary}</p>
+            <div class="card-meta">
+              <span class="topic-pill">${c.topic}</span>
+              <span title="Dificultad orientativa" style="color:var(--gold);">${c.difficulty}</span>
+            </div>
+            <div class="reward-note">
+              ${isDone ? `✅ Desbloqueada: ${c.rewardLabel}` : `🔓 Recompensa: ${c.rewardLabel}`}
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-go]").forEach((el) => {
+        el.addEventListener("click", () => goToTab(el.dataset.go));
+      });
+    }
+
+    function renderChallengePanels() {
+      CHALLENGES.forEach((c) => {
+        const panel = document.getElementById(`panel-${c.id}`);
+        const isDone = !!solved[c.id];
+        panel.innerHTML = `
+          <div class="section-card">
+            <div class="reto-header">
+              <div>
+                <h2 class="reto-title">${c.badgeIcon} ${c.shortLabel}: ${c.title}</h2>
+                <div class="reto-meta">
+                  <span class="topic-pill">${c.topic}</span>
+                  <span style="color:var(--gold);">${c.difficulty}</span>
+                  <span>Insignia: <strong>${c.badgeName}</strong></span>
+                </div>
+              </div>
+              <button class="btn btn-ghost" type="button" data-go="retos">← Volver al tablero</button>
+            </div>
+
+            <div class="reto-body">${c.statementHtml}</div>
+
+            <div class="code-wrap">
+              <div class="code-toolbar">
+                <span>Plantilla inicial (${c.file.split("/")[1]})</span>
+                <div class="code-actions">
+                  <button class="btn btn-primary copy-btn" type="button" data-copy-id="${c.id}-tpl">📋 Copiar código</button>
+                  <a class="btn" href="${c.file}" download>⬇ .py</a>
+                </div>
+              </div>
+              <pre id="${c.id}-tpl">${escapeHtml(c.template)}</pre>
+            </div>
+
+            <div class="output-box">
+              <div class="output-label">Salida esperada (ejemplo base)</div>
+              <pre>${escapeHtml(c.expected)}</pre>
+            </div>
+
+            <div class="hints">
+              <details>
+                <summary>💡 Pista 1</summary>
+                <div class="details-body">${c.hint1}</div>
+              </details>
+              <details>
+                <summary>💡 Pista 2</summary>
+                <div class="details-body">${c.hint2}</div>
+              </details>
+            </div>
+
+            <div class="verify-box ${isDone ? "solved" : ""}" id="verify-box-${c.id}">
+              <h3>${isDone ? `🎉 ¡Completado! Insignia «${c.badgeName}» desbloqueada` : "🔐 Validar reto y desbloquear recompensa"}</h3>
+              <p>
+                ${isDone
+                  ? `Ya tenéis disponible <strong>${c.rewardLabel}</strong> en la pestaña Pixel-Art.`
+                  : `Cuando funcione con el ejemplo base, prueba este <strong>caso de prueba secreto</strong> en VS Code para ganar la insignia <strong>${c.badgeIcon} ${c.badgeName}</strong> y <strong>${c.rewardLabel}</strong>.`}
+              </p>
+
+              <details ${isDone ? "" : ""}>
+                <summary>🕵️ Ver caso de prueba secreto</summary>
+                <div class="details-body">
+                  <p style="margin:0 0 8px;color:var(--text);">${c.secretPrompt}</p>
+                  <div class="code-wrap" style="margin:0;">
+                    <div class="code-toolbar">
+                      <span>Entrada secreta</span>
+                      <button class="btn copy-btn" type="button" data-copy-id="${c.id}-sec">📋 Copiar caso secreto</button>
+                    </div>
+                    <pre id="${c.id}-sec">${escapeHtml(c.secretCode)}</pre>
+                  </div>
+                </div>
+              </details>
+
+              <form class="verify-form" data-verify="${c.id}">
+                <input
+                  class="text-input"
+                  id="input-${c.id}"
+                  type="text"
+                  placeholder="${c.secretPlaceholder}"
+                  autocomplete="off"
+                />
+                <button class="btn btn-green" type="submit">${isDone ? "Volver a comprobar" : "Comprobar"}</button>
+              </form>
+              <div class="verify-feedback ${isDone ? "ok" : ""}" id="feedback-${c.id}">
+                ${isDone ? "✔ Reto verificado correctamente." : ""}
+              </div>
+            </div>
+          </div>
+        `;
+
+        panel.querySelector("[data-go='retos']").addEventListener("click", () => goToTab("retos"));
+
+        panel.querySelector(`[data-verify="${c.id}"]`).addEventListener("submit", (e) => {
+          e.preventDefault();
+          const input = document.getElementById(`input-${c.id}`);
+          const feedback = document.getElementById(`feedback-${c.id}`);
+          const box = document.getElementById(`verify-box-${c.id}`);
+          const val = input.value;
+          if (!val.trim()) {
+            feedback.className = "verify-feedback err";
+            feedback.textContent = "Escribe primero el resultado de tu programa.";
+            return;
+          }
+
+          if (hashAns(c.id, val) === c.secretHash) {
+            const wasAlreadySolved = !!solved[c.id];
+            solved[c.id] = true;
+            saveProgress();
+            const totalDone = CHALLENGES.filter((ch) => solved[ch.id]).length;
+            renderProgress();
+            renderChallengePanels();
+            launchConfetti(totalDone === 4);
+            if (!wasAlreadySolved) {
+              showToast(
+                totalDone === 4
+                  ? "🏆 ¡4/4 completados! Eres Maestro de la Navidad"
+                  : `${c.badgeIcon} ¡Insignia «${c.badgeName}» y ${c.rewardLabel} desbloqueadas!`
+              );
+            } else {
+              showToast("✅ ¡Respuesta correcta!");
+            }
+          } else {
+            feedback.className = "verify-feedback err";
+            feedback.textContent = "Todavía no cuadra. Revisa los casos borde o el formato indicado e inténtalo de nuevo.";
+            box.classList.remove("shake");
+            void box.offsetWidth;
+            box.classList.add("shake");
+          }
+        });
+      });
+
+      bindCopyButtons();
+    }
+
+    function bindCopyButtons() {
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        if (btn.dataset.bound === "1") return;
+        btn.dataset.bound = "1";
+        btn.addEventListener("click", () => {
+          const src = document.getElementById(btn.dataset.copyId);
+          if (src) copyText(src.textContent, btn);
+        });
+      });
+    }
+
+    // --- Pixel-Art Editor ---
+    function pushUndo() {
+      pxUndoStack.push(pxGrid.map((r) => [...r]));
+      if (pxUndoStack.length > 25) pxUndoStack.shift();
+    }
+
+    function resizeGrid(newSize) {
+      pushUndo();
+      const old = pxGrid;
+      pxSize = newSize;
+      pxGrid = Array.from({ length: newSize }, (_, r) =>
+        Array.from({ length: newSize }, (_, c) => (old[r] && old[r][c] ? old[r][c] : "0"))
+      );
+      document.querySelectorAll(".size-btn").forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.size) === newSize);
+      });
+      renderPixelGrid();
+      updatePixelCode();
+    }
+
+    function loadTemplate(tplKey) {
+      const tpl = PIXEL_TEMPLATES[tplKey];
+      if (!tpl) return;
+      if (tpl.unlockedBy && !solved[tpl.unlockedBy]) {
+        const ch = CHALLENGES.find((c) => c.id === tpl.unlockedBy);
+        showToast(`🔒 Resuelve el ${ch.shortLabel} para desbloquear ${tpl.name}`);
+        return;
+      }
+      pushUndo();
+      pxSymbols = { ...tpl.symbols };
+      pxSize = tpl.map.length;
+      pxGrid = tpl.map.map((row) => row.split(""));
+      if (!pxSymbols[pxSelectedKey]) pxSelectedKey = "0";
+      document.querySelectorAll(".size-btn").forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.size) === pxSize);
+      });
+      renderPalette();
+      renderPixelGrid();
+      updatePixelCode();
+      showToast(`Plantilla cargada: ${tpl.name}`);
+    }
+
+    function renderTemplatesRow() {
+      const row = document.getElementById("templates-row");
+      row.innerHTML = Object.entries(PIXEL_TEMPLATES).map(([key, tpl]) => {
+        const locked = tpl.unlockedBy && !solved[tpl.unlockedBy];
+        return `
+          <button class="btn tpl-btn ${locked ? "locked" : ""}" type="button" data-tpl="${key}">
+            ${locked ? "🔒 " : ""}${tpl.name}
+          </button>
+        `;
+      }).join("");
+      row.querySelectorAll("[data-tpl]").forEach((btn) => {
+        btn.addEventListener("click", () => loadTemplate(btn.dataset.tpl));
+      });
+    }
+
+    function renderPalette() {
+      const el = document.getElementById("palette");
+      const keys = Object.keys(pxSymbols).sort((a, b) => Number(a) - Number(b));
+      el.innerHTML = keys.map((k) => `
+        <button class="swatch ${pxSelectedKey === k ? "active" : ""}" type="button" data-key="${k}">
+          <span>${k}</span>
+          <span class="em">${escapeHtml(pxSymbols[k])}</span>
+        </button>
+      `).join("");
+
+      el.querySelectorAll(".swatch").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          pxSelectedKey = btn.dataset.key;
+          renderPalette();
+        });
+      });
+
+      document.getElementById("selected-key-label").textContent = `"${pxSelectedKey}"`;
+      document.getElementById("custom-emoji-input").value = pxSymbols[pxSelectedKey] || "";
+      document.getElementById("add-symbol-btn").disabled = keys.length >= 10;
+    }
+
+    function renderQuickEmojis() {
+      const el = document.getElementById("quick-emojis");
+      el.innerHTML = QUICK_EMOJIS.map((em) => `
+        <button class="quick-emoji-btn" type="button" title="Usar ${em}">${em}</button>
+      `).join("");
+      el.querySelectorAll(".quick-emoji-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setSelectedEmoji(btn.textContent));
+      });
+    }
+
+    function setSelectedEmoji(rawVal) {
+      const cleaned = rawVal.trim();
+      if (!cleaned) return;
+      pxSymbols[pxSelectedKey] = cleaned;
+      renderPalette();
+      renderPixelGrid();
+      updatePixelCode();
+    }
+
+    function renderPixelGrid() {
+      const grid = document.getElementById("pixel-grid");
+      grid.style.gridTemplateColumns = `repeat(${pxSize}, 1fr)`;
+      const dense = pxSize >= 9;
+      grid.innerHTML = "";
+      for (let r = 0; r < pxSize; r++) {
+        for (let c = 0; c < pxSize; c++) {
+          const cell = document.createElement("div");
+          cell.className = `pixel-cell${dense ? " dense" : ""}`;
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+          cell.textContent = pxSymbols[pxGrid[r][c]] || pxSymbols["0"];
+          grid.appendChild(cell);
+        }
+      }
+    }
+
+    function paintAt(cell) {
+      if (!cell || !cell.classList.contains("pixel-cell")) return;
+      const r = Number(cell.dataset.r);
+      const c = Number(cell.dataset.c);
+      if (pxGrid[r][c] === pxSelectedKey) return;
+      pxGrid[r][c] = pxSelectedKey;
+      cell.textContent = pxSymbols[pxSelectedKey];
+      updatePixelCode();
+    }
+
+    function updatePixelCode() {
+      const keys = Object.keys(pxSymbols).sort((a, b) => Number(a) - Number(b));
+      const symLines = keys.map((k) => `    "${k}": "${pxSymbols[k]}"`).join(",\n");
+      const mapLines = pxGrid.map((row) => `    "${row.join("")}"`).join(",\n");
+      const code = `# --- FÁBRICA DE PIXEL-ART NAVIDEÑO ---
+simbolos = {
+${symLines}
+}
+
+mapa = [
+${mapLines}
+]
+
+for fila in mapa:
+    linea = ""
+    for pixel in fila:
+        linea = linea + simbolos[pixel]
+    print(linea)`;
+      document.getElementById("pixel-generated-code").textContent = code;
+    }
+
+    function initPixelEditor() {
+      document.getElementById("pixel-base-code").textContent = BASE_PIXEL_CODE;
+      renderQuickEmojis();
+      renderPalette();
+      renderTemplatesRow();
+      renderPixelGrid();
+      updatePixelCode();
+
+      const grid = document.getElementById("pixel-grid");
+      grid.addEventListener("pointerdown", (e) => {
+        const cell = e.target.closest(".pixel-cell");
+        if (!cell) return;
+        e.preventDefault();
+        pushUndo();
+        pxPainting = true;
+        paintAt(cell);
+      });
+      grid.addEventListener("pointermove", (e) => {
+        if (!pxPainting) return;
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        const cell = el ? el.closest(".pixel-cell") : null;
+        if (cell) paintAt(cell);
+      });
+      window.addEventListener("pointerup", () => { pxPainting = false; });
+
+      document.querySelectorAll(".size-btn").forEach((btn) => {
+        btn.addEventListener("click", () => resizeGrid(Number(btn.dataset.size)));
+      });
+
+      document.getElementById("px-fill").addEventListener("click", () => {
+        pushUndo();
+        pxGrid = Array.from({ length: pxSize }, () => Array(pxSize).fill("0"));
+        renderPixelGrid();
+        updatePixelCode();
+      });
+
+      document.getElementById("px-undo").addEventListener("click", () => {
+        if (!pxUndoStack.length) return;
+        pxGrid = pxUndoStack.pop();
+        pxSize = pxGrid.length;
+        document.querySelectorAll(".size-btn").forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.size) === pxSize);
+        });
+        renderPixelGrid();
+        updatePixelCode();
+      });
+
+      document.getElementById("apply-emoji-btn").addEventListener("click", () => {
+        setSelectedEmoji(document.getElementById("custom-emoji-input").value);
+      });
+      document.getElementById("custom-emoji-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          setSelectedEmoji(e.target.value);
+        }
+      });
+
+      document.getElementById("add-symbol-btn").addEventListener("click", () => {
+        const keys = Object.keys(pxSymbols);
+        for (let i = 0; i <= 9; i++) {
+          const k = String(i);
+          if (!keys.includes(k)) {
+            pxSymbols[k] = QUICK_EMOJIS[(i + 10) % QUICK_EMOJIS.length];
+            pxSelectedKey = k;
+            renderPalette();
+            updatePixelCode();
+            showToast(`Símbolo "${k}" añadido. ¡Elige su emoji!`);
+            return;
+          }
+        }
+      });
+    }
+
+    // --- Init ---
+    document.querySelectorAll("[data-go]").forEach((el) => {
+      el.addEventListener("click", () => goToTab(el.dataset.go));
+    });
+
+    document.getElementById("reset-progress-btn").addEventListener("click", () => {
+      if (!confirm("¿Seguro que quieres borrar el progreso de los 4 retos en este navegador?")) return;
+      solved = {};
+      saveProgress();
+      renderProgress();
+      renderChallengePanels();
+      showToast("Progreso reiniciado.");
+    });
+
+    renderChallengePanels();
+    initPixelEditor();
+    renderProgress();
+    bindCopyButtons();
+  </script>
+</body>
+</html>
